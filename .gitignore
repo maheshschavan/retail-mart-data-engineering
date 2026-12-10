@@ -218,3 +218,21 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Python virtual environments
+api/.venv/
+
+# Environment variables and secrets
+api/.env
+.env
+
+# Python generated files
+__pycache__/
+*.py[cod]
+.pytest_cache/
+# RetailMart generated and baseline data
+data/
+data-generation/output/
+
+# Local VS Code workspace settings
+.vscode/

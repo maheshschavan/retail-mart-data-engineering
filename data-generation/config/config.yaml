@@ -1,0 +1,26 @@
+
+seed: 42
+
+date_range:
+  start_date: "2025-01-01"
+  end_date: "2026-10-31"
+
+row_counts:
+  customers: 50000
+  products: 5000
+  categories: 20
+  stores: 50
+  suppliers: 500
+  orders: 250000
+  order_details_min_per_order: 1
+  order_details_max_per_order: 3
+  payments: 250000
+  inventory: 250000
+  returns: 10000
+
+output:
+  directory: "data-generation/output"
+  format: "csv"
+
+generation:
+  batch_size: 10000
