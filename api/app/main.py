@@ -6,7 +6,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from sqlalchemy import text
 from starlette.exceptions import HTTPException as StarletteHTTPException
-
+from app.routers.auth import router as auth_router
 from app.routers.retail import router as retail_router
 from app.core.config import settings
 from app.database.session import engine
@@ -129,7 +129,7 @@ async def general_exception_handler(
 
 # Register retail routes
 app.include_router(retail_router)
-
+app.include_router(auth_router)
 
 @app.get(
     "/",

@@ -1,14 +1,7 @@
 
-import pytest
 from fastapi.testclient import TestClient
 
 from app.main import app
-
-
-@pytest.fixture(scope="module")
-def client():
-    with TestClient(app) as test_client:
-        yield test_client
 
 
 def test_root_endpoint(client):
@@ -110,3 +103,10 @@ def test_customers_limit_exceeds_maximum(client):
         params={"limit": 101}
     )
     assert response.status_code == 422
+
+
+def test_retail_endpoint_rejects_unauthenticated_request():
+    with TestClient(app) as unauthenticated_client:
+        response = unauthenticated_client.get("/api/v1/customers")
+
+    assert response.status_code == 401

@@ -20,9 +20,12 @@ from app.schemas.order import (
 from app.schemas.summary import RetailSummaryResponse
 
 
+from app.dependencies.auth import get_current_client
+
 router = APIRouter(
     prefix="/api/v1",
-    tags=["Retail Data"]
+    tags=["Retail Data"],
+    dependencies=[Depends(get_current_client)]
 )
 
 
