@@ -1,0 +1,26 @@
+RetailMart - Phase 11.6 API Test Evidence
+Test date: 2026-12-10 22:43:07
+Command: python -m pytest .\api\tests\test_retail_api.py -v
+
+Test output:
+============================= test session starts =============================
+platform win32 -- Python 3.12.5, pytest-9.2.0, pluggy-1.7.0 -- C:\Users\Mahes\retail-mart-data-engineering\api\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: C:\Users\Mahes\retail-mart-data-engineering
+plugins: anyio-4.16.0, platformdirs-4.14.9
+collecting ... collected 10 items
+
+api/tests/test_retail_api.py::test_root_endpoint PASSED                  [ 10%]
+api/tests/test_retail_api.py::test_health_endpoint PASSED                [ 20%]
+api/tests/test_retail_api.py::test_database_health_endpoint PASSED       [ 30%]
+api/tests/test_retail_api.py::test_categories_endpoint PASSED            [ 40%]
+api/tests/test_retail_api.py::test_customers_pagination PASSED           [ 50%]
+api/tests/test_retail_api.py::test_products_pagination PASSED            [ 60%]
+api/tests/test_retail_api.py::test_orders_pagination PASSED              [ 70%]
+api/tests/test_retail_api.py::test_summary_endpoint PASSED               [ 80%]
+api/tests/test_retail_api.py::test_customers_invalid_limit PASSED        [ 90%]
+api/tests/test_retail_api.py::test_customers_limit_exceeds_maximum PASSED [100%]
+
+============================= 10 passed in 1.83s ==============================
+
+RESULT: PASSED
