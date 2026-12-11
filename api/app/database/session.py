@@ -11,7 +11,8 @@ engine = create_engine(
     pool_size=settings.DB_POOL_SIZE,
     max_overflow=settings.DB_MAX_OVERFLOW,
     pool_timeout=settings.DB_POOL_TIMEOUT,
-    echo=settings.DEBUG
+    echo=False,
+    hide_parameters=True,
 )
 
 SessionLocal = sessionmaker(

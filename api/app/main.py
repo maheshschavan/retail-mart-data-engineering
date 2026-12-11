@@ -10,11 +10,21 @@ from app.routers.auth import router as auth_router
 from app.routers.retail import router as retail_router
 from app.core.config import settings
 from app.database.session import engine
-
+from fastapi.middleware.cors import CORSMiddleware
 
 # Configure application logging
-logging.basicConfig(level=logging.INFO)
+log_level = logging.DEBUG if settings.DEBUG else logging.INFO
+
+logging.basicConfig(
+    level=log_level,
+    format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S",
+)
+
 logger = logging.getLogger(__name__)
+
+# Avoid verbose SQL statement logging through the SQLAlchemy logger.
+logging.getLogger("sqlalchemy.engine").setLevel(logging.WARNING)
 
 
 app = FastAPI(
@@ -41,24 +51,47 @@ app = FastAPI(
     ]
 )
 
+# Configure CORS middleware
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_allowed_origins,
+    allow_credentials=False,
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
+    max_age=600
+)
 
-# 1. Handle HTTP exceptions
+
+# 1. Handle HTTP exceptions safely
 @app.exception_handler(StarletteHTTPException)
 async def http_exception_handler(
     request: Request,
-    exc: StarletteHTTPException
+    exc: StarletteHTTPException,
 ):
-    message = (
-        exc.detail
-        if isinstance(exc.detail, str)
-        else "The request could not be completed."
+    safe_messages = {
+        400: "The request could not be completed.",
+        401: "Authentication is required or the credentials are invalid.",
+        403: "You are not authorized to access this resource.",
+        404: "The requested resource was not found.",
+        405: "The requested method is not allowed.",
+        422: "Request validation failed.",
+        429: "Too many requests.",
+        500: "An unexpected server error occurred.",
+        503: "The requested service is currently unavailable.",
+    }
+
+    message = safe_messages.get(
+        exc.status_code,
+        "The request could not be completed.",
     )
 
-    details = (
-        exc.detail
-        if isinstance(exc.detail, (dict, list))
-        else None
-    )
+    if exc.status_code >= 500:
+        logger.error(
+            "HTTP server error | method=%s | path=%s | status=%s",
+            request.method,
+            request.url.path,
+            exc.status_code,
+        )
 
     return JSONResponse(
         status_code=exc.status_code,
@@ -67,27 +100,33 @@ async def http_exception_handler(
             "error": {
                 "code": "http_error",
                 "message": message,
-                "details": details
-            }
+                "details": None,
+            },
         },
-        headers=exc.headers
+        headers=exc.headers,
     )
 
-
-# 2. Handle request validation errors
+# 2. Handle request validation errors safely
 @app.exception_handler(RequestValidationError)
 async def validation_exception_handler(
     request: Request,
-    exc: RequestValidationError
+    exc: RequestValidationError,
 ):
-    validation_details = []
-
-    for error in exc.errors():
-        validation_details.append({
+    validation_details = [
+        {
             "field": ".".join(str(item) for item in error["loc"]),
             "message": error["msg"],
-            "type": error["type"]
-        })
+            "type": error["type"],
+        }
+        for error in exc.errors()
+    ]
+
+    logger.warning(
+        "Request validation failed | method=%s | path=%s | error_count=%s",
+        request.method,
+        request.url.path,
+        len(validation_details),
+    )
 
     return JSONResponse(
         status_code=422,
@@ -96,22 +135,21 @@ async def validation_exception_handler(
             "error": {
                 "code": "validation_error",
                 "message": "Request validation failed.",
-                "details": validation_details
-            }
-        }
+                "details": validation_details,
+            },
+        },
     )
-
 
 # 3. Handle unexpected server errors
 @app.exception_handler(Exception)
 async def general_exception_handler(
     request: Request,
-    exc: Exception
+    exc: Exception,
 ):
     logger.exception(
         "Unhandled application exception on %s %s",
         request.method,
-        request.url.path
+        request.url.path,
     )
 
     return JSONResponse(
@@ -121,11 +159,10 @@ async def general_exception_handler(
             "error": {
                 "code": "internal_server_error",
                 "message": "An unexpected server error occurred.",
-                "details": None
-            }
-        }
+                "details": None,
+            },
+        },
     )
-
 
 # Register retail routes
 app.include_router(retail_router)

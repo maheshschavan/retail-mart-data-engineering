@@ -56,6 +56,11 @@ class Settings(BaseSettings):
         le=1440
     )
 
+    # CORS configuration
+    CORS_ALLOWED_ORIGINS: str = (
+        "http://localhost:3000,http://127.0.0.1:3000"
+    )
+
     # Environment file configuration
     model_config = SettingsConfigDict(
         env_file=ENV_FILE,
@@ -79,6 +84,22 @@ class Settings(BaseSettings):
             )
 
         return self
+
+    # Parse and validate CORS allowed origins
+    @property
+    def cors_allowed_origins(self) -> list[str]:
+        origins = [
+            origin.strip()
+            for origin in self.CORS_ALLOWED_ORIGINS.split(",")
+            if origin.strip()
+        ]
+
+        if "*" in origins:
+            raise ValueError(
+                "Wildcard CORS origins are not permitted."
+            )
+
+        return origins
 
     # Construct PostgreSQL connection URL safely
     @property
